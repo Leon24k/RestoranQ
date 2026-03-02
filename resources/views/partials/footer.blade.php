@@ -49,8 +49,9 @@
             </div>
         </div>
         
-        <div class="border-t border-gray-800 pt-8 mt-8 text-center text-gray-500 text-sm">
+        <div class="border-t border-gray-800 pt-8 mt-8 flex items-center justify-between text-gray-500 text-sm">
             <p>&copy; {{ date('Y') }} RestoranQ. Hak cipta dilindungi undang-undang.</p>
+            <a href="{{ route('login') }}" class="text-gray-600 hover:text-amber-500 transition-colors text-xs">Admin</a>
         </div>
     </div>
 </footer>

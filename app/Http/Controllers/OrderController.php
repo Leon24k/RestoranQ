@@ -25,7 +25,7 @@ class OrderController extends Controller
             $total += $item['price'] * $item['quantity'];
         }
 
-        $tables = Table::orderBy('number')->get();
+        $tables = Table::orderBy('table_number')->get();
 
         return view('cart.checkout', compact('cart', 'total', 'tables'));
     }
