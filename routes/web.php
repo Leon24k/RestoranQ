@@ -7,10 +7,27 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\MenuController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\MenuPageController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\OrderController;
 
 // Public routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::post('/reservation', [ReservationController::class, 'store'])->name('reservation.store');
+
+// Menu page
+Route::get('/menu', [MenuPageController::class, 'index'])->name('menu.index');
+
+// Cart
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add/{menu}', [CartController::class, 'add'])->name('cart.add');
+Route::patch('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
+Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
+// Order / Checkout
+Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+Route::post('/checkout', [OrderController::class, 'store'])->name('order.store');
+Route::get('/order/{order}/success', [OrderController::class, 'success'])->name('order.success');
 
 // Auth routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -40,4 +57,9 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
     Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+
+    // Orders
+    Route::get('/orders', [AdminController::class, 'orders'])->name('orders');
+    Route::get('/orders/{order}', [AdminController::class, 'showOrder'])->name('orders.show');
+    Route::put('/orders/{order}', [AdminController::class, 'updateOrder'])->name('orders.update');
 });

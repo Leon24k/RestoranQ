@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             AdminSeeder::class,
+            TableSeeder::class,
             MenuSeeder::class,
             ReservationSeeder::class,
         ]);
