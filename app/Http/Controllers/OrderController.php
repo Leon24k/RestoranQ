@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Table;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class OrderController extends Controller
 {
@@ -52,26 +53,29 @@ class OrderController extends Controller
             $total += $item['price'] * $item['quantity'];
         }
 
-        // Buat order
-        $order = Order::create([
-            'table_id'      => $validated['table_id'],
-            'customer_name' => $validated['customer_name'],
-            'total_price'   => $total,
-            'status'        => 'pending',
-        ]);
-
-        // Buat order items
-        foreach ($cart as $menuId => $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'menu_id'  => $menuId,
-                'quantity' => $item['quantity'],
-                'price'    => $item['price'],
+        $order = DB::transaction(function () use ($validated, $total, $cart) {
+            $order = Order::create([
+                'table_id'      => $validated['table_id'],
+                'customer_name' => $validated['customer_name'],
+                'total_price'   => $total,
+                'status'        => 'pending',
             ]);
-        }
+
+            foreach ($cart as $menuId => $item) {
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'menu_id'  => $menuId,
+                    'quantity' => $item['quantity'],
+                    'price'    => $item['price'],
+                ]);
+            }
+
+            return $order;
+        });
 
         // Kosongkan keranjang
         session()->forget('cart');
+        session()->put('order_success_id', $order->id);
 
         return redirect()->route('order.success', $order)->with('success', 'Pesanan berhasil dibuat!');
     }
@@ -81,6 +85,9 @@ class OrderController extends Controller
      */
     public function success(Order $order)
     {
+        abort_unless(session('order_success_id') === $order->id, 404);
+
+        session()->forget('order_success_id');
         $order->load('items.menu', 'table');
         return view('cart.success', compact('order'));
     }
